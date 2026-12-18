@@ -1,0 +1,369 @@
+{
+  "entities": {
+    "Thesis": {
+      "title": "Thesis",
+      "description": "Metadata and front-matter of an undergraduate/graduate thesis manuscript.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the student owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Main thesis title."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional thesis subtitle."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150,
+          "description": "Student full name."
+        },
+        "nim": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Student ID number (NIM)."
+        },
+        "programStudi": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Academic study program."
+        },
+        "fakultas": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "University faculty."
+        },
+        "universitas": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "University name."
+        },
+        "year": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Submission year."
+        },
+        "supervisor1": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Primary academic supervisor."
+        },
+        "supervisor2": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Secondary academic supervisor."
+        },
+        "methodology": {
+          "type": "string",
+          "enum": ["kualitatif", "kuantitatif", "rnd", "slr", "campuran"],
+          "description": "Research methodology type."
+        },
+        "citationStyle": {
+          "type": "string",
+          "enum": ["APA7", "IEEE", "Chicago"],
+          "description": "Bibliography formatting style."
+        },
+        "abstractId": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "Indonesian abstract text."
+        },
+        "abstractEn": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "English abstract text."
+        },
+        "abstractKeywords": {
+          "type": "array",
+          "description": "Up to 10 abstract keywords."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["proposal", "penelitian", "sidang", "selesai"],
+          "description": "Overall thesis milestone stage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification server timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subtitle",
+        "authorName",
+        "nim",
+        "programStudi",
+        "fakultas",
+        "universitas",
+        "year",
+        "supervisor1",
+        "supervisor2",
+        "methodology",
+        "citationStyle",
+        "abstractId",
+        "abstractEn",
+        "abstractKeywords",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChapterSection": {
+      "title": "ChapterSection",
+      "description": "An individual chapter subsection (Sub-Bab) inside a thesis.",
+      "type": "object",
+      "properties": {
+        "thesisId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "babNumber": {
+          "type": "integer"
+        },
+        "babTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sectionCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "sectionTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "orderIndex": {
+          "type": "integer"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 150000
+        },
+        "targetWords": {
+          "type": "integer"
+        },
+        "wordCount": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["belum_mulai", "draf", "revisi", "selesai"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "thesisId",
+        "ownerId",
+        "babNumber",
+        "babTitle",
+        "sectionCode",
+        "sectionTitle",
+        "orderIndex",
+        "content",
+        "targetWords",
+        "wordCount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BibliographyRef": {
+      "title": "BibliographyRef",
+      "description": "A bibliographic source entry belonging to a thesis.",
+      "type": "object",
+      "properties": {
+        "thesisId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["jurnal", "buku", "prosiding", "skripsi_tesis", "web"]
+        },
+        "authors": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "year": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 15
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "publisherOrJournal": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "volume": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "issue": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "pages": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "doiOrUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "thesisId",
+        "ownerId",
+        "sourceType",
+        "authors",
+        "year",
+        "title",
+        "publisherOrJournal",
+        "volume",
+        "issue",
+        "pages",
+        "doiOrUrl",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdvisorNote": {
+      "title": "AdvisorNote",
+      "description": "Supervisor revision note or research memo linked to a thesis.",
+      "type": "object",
+      "properties": {
+        "thesisId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chapterId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "chapterLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "source": {
+          "type": "string",
+          "enum": ["dosen_pembimbing", "catatan_pribadi", "revisi_sidang"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "thesisId",
+        "ownerId",
+        "chapterId",
+        "chapterLabel",
+        "source",
+        "content",
+        "resolved",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/theses/{thesisId}": {
+      "schema": { "$ref": "#/entities/Thesis" },
+      "description": "Root thesis documents owned by individual authenticated students."
+    },
+    "/theses/{thesisId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/ChapterSection" },
+      "description": "Chapter subsections (BAB I-V) belonging to a thesis."
+    },
+    "/theses/{thesisId}/references/{refId}": {
+      "schema": { "$ref": "#/entities/BibliographyRef" },
+      "description": "Bibliographic references belonging to a thesis."
+    },
+    "/theses/{thesisId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/AdvisorNote" },
+      "description": "Supervisor feedback and research notes belonging to a thesis."
+    }
+  }
+}

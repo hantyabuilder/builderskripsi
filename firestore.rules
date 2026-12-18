@@ -1,0 +1,340 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidKeywordList(listVal) {
+      return listVal is list
+        && listVal.size() <= 10
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 80));
+    }
+
+    // Validation Blueprint: Thesis
+    function isValidThesis(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'subtitle', 'authorName', 'nim',
+          'programStudi', 'fakultas', 'universitas', 'year',
+          'supervisor1', 'supervisor2', 'methodology', 'citationStyle',
+          'abstractId', 'abstractEn', 'abstractKeywords', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'subtitle', 'authorName', 'nim',
+          'programStudi', 'fakultas', 'universitas', 'year',
+          'supervisor1', 'supervisor2', 'methodology', 'citationStyle',
+          'abstractId', 'abstractEn', 'abstractKeywords', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 400
+        && data.subtitle is string && data.subtitle.size() <= 300
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 150
+        && data.nim is string && data.nim.size() <= 50
+        && data.programStudi is string && data.programStudi.size() <= 150
+        && data.fakultas is string && data.fakultas.size() <= 150
+        && data.universitas is string && data.universitas.size() <= 180
+        && data.year is string && data.year.size() <= 10
+        && data.supervisor1 is string && data.supervisor1.size() <= 150
+        && data.supervisor2 is string && data.supervisor2.size() <= 150
+        && data.methodology in ['kualitatif', 'kuantitatif', 'rnd', 'slr', 'campuran']
+        && data.citationStyle in ['APA7', 'IEEE', 'Chicago']
+        && data.abstractId is string && data.abstractId.size() <= 10000
+        && data.abstractEn is string && data.abstractEn.size() <= 10000
+        && isValidKeywordList(data.abstractKeywords)
+        && data.status in ['proposal', 'penelitian', 'sidang', 'selesai']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ChapterSection
+    function isValidChapter(data, thesisId) {
+      return data.keys().hasAll([
+          'thesisId', 'ownerId', 'babNumber', 'babTitle', 'sectionCode',
+          'sectionTitle', 'orderIndex', 'content', 'targetWords',
+          'wordCount', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'thesisId', 'ownerId', 'babNumber', 'babTitle', 'sectionCode',
+          'sectionTitle', 'orderIndex', 'content', 'targetWords',
+          'wordCount', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.thesisId)
+        && data.thesisId == thesisId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.babNumber is int && data.babNumber >= 1 && data.babNumber <= 6
+        && data.babTitle is string && data.babTitle.size() >= 1 && data.babTitle.size() <= 120
+        && data.sectionCode is string && data.sectionCode.size() >= 1 && data.sectionCode.size() <= 20
+        && data.sectionTitle is string && data.sectionTitle.size() >= 1 && data.sectionTitle.size() <= 200
+        && data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 200
+        && data.content is string && data.content.size() <= 150000
+        && data.targetWords is int && data.targetWords >= 0 && data.targetWords <= 50000
+        && data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 100000
+        && data.status in ['belum_mulai', 'draf', 'revisi', 'selesai']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: BibliographyRef
+    function isValidReference(data, thesisId) {
+      return data.keys().hasAll([
+          'thesisId', 'ownerId', 'sourceType', 'authors', 'year',
+          'title', 'publisherOrJournal', 'volume', 'issue', 'pages',
+          'doiOrUrl', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'thesisId', 'ownerId', 'sourceType', 'authors', 'year',
+          'title', 'publisherOrJournal', 'volume', 'issue', 'pages',
+          'doiOrUrl', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.thesisId)
+        && data.thesisId == thesisId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.sourceType in ['jurnal', 'buku', 'prosiding', 'skripsi_tesis', 'web']
+        && data.authors is string && data.authors.size() >= 1 && data.authors.size() <= 300
+        && data.year is string && data.year.size() >= 1 && data.year.size() <= 15
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 500
+        && data.publisherOrJournal is string && data.publisherOrJournal.size() <= 300
+        && data.volume is string && data.volume.size() <= 30
+        && data.issue is string && data.issue.size() <= 30
+        && data.pages is string && data.pages.size() <= 40
+        && data.doiOrUrl is string && data.doiOrUrl.size() <= 500
+        && data.notes is string && data.notes.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: AdvisorNote
+    function isValidNote(data, thesisId) {
+      return data.keys().hasAll([
+          'thesisId', 'ownerId', 'chapterId', 'chapterLabel',
+          'source', 'content', 'resolved', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'thesisId', 'ownerId', 'chapterId', 'chapterLabel',
+          'source', 'content', 'resolved', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.thesisId)
+        && data.thesisId == thesisId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.chapterId is string && data.chapterId.size() <= 128
+        && data.chapterLabel is string && data.chapterLabel.size() <= 120
+        && data.source in ['dosen_pembimbing', 'catatan_pribadi', 'revisi_sidang']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 5000
+        && data.resolved is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isThesisOwner(thesisId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/theses/$(thesisId))
+        && get(/databases/$(database)/documents/theses/$(thesisId)).data.ownerId == request.auth.uid;
+    }
+
+    // Theses Collection
+    match /theses/{thesisId} {
+      allow get: if isSignedIn()
+        && isValidId(thesisId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(thesisId)
+        && isValidThesis(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(thesisId)
+        && isValidThesis(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subtitle', 'authorName', 'nim', 'programStudi',
+            'fakultas', 'universitas', 'year', 'supervisor1', 'supervisor2',
+            'methodology', 'citationStyle', 'status', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'abstractId', 'abstractEn', 'abstractKeywords', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subtitle', 'authorName', 'nim', 'programStudi',
+            'fakultas', 'universitas', 'year', 'supervisor1', 'supervisor2',
+            'methodology', 'citationStyle', 'abstractId', 'abstractEn',
+            'abstractKeywords', 'status', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerified()
+        && isValidId(thesisId)
+        && existing().ownerId == request.auth.uid;
+
+      // Chapters Subcollection
+      match /chapters/{chapterId} {
+        allow get: if isSignedIn()
+          && isValidId(thesisId)
+          && isValidId(chapterId)
+          && existing().ownerId == request.auth.uid
+          && isThesisOwner(thesisId);
+
+        allow list: if isSignedIn()
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(thesisId)
+          && isValidId(chapterId)
+          && isValidChapter(incoming(), thesisId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isThesisOwner(thesisId);
+
+        allow update: if isVerified()
+          && isValidId(thesisId)
+          && isValidId(chapterId)
+          && isValidChapter(incoming(), thesisId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().thesisId == existing().thesisId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isThesisOwner(thesisId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'content', 'wordCount', 'status', 'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'sectionCode', 'sectionTitle', 'babNumber', 'babTitle',
+              'orderIndex', 'targetWords', 'status', 'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'sectionCode', 'sectionTitle', 'content', 'wordCount',
+              'targetWords', 'status', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerified()
+          && isValidId(thesisId)
+          && isValidId(chapterId)
+          && existing().ownerId == request.auth.uid
+          && isThesisOwner(thesisId);
+      }
+
+      // References Subcollection
+      match /references/{refId} {
+        allow get: if isSignedIn()
+          && isValidId(thesisId)
+          && isValidId(refId)
+          && existing().ownerId == request.auth.uid
+          && isThesisOwner(thesisId);
+
+        allow list: if isSignedIn()
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(thesisId)
+          && isValidId(refId)
+          && isValidReference(incoming(), thesisId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isThesisOwner(thesisId);
+
+        allow update: if isVerified()
+          && isValidId(thesisId)
+          && isValidId(refId)
+          && isValidReference(incoming(), thesisId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().thesisId == existing().thesisId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isThesisOwner(thesisId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'sourceType', 'authors', 'year', 'title', 'publisherOrJournal',
+            'volume', 'issue', 'pages', 'doiOrUrl', 'notes', 'updatedAt'
+          ]);
+
+        allow delete: if isVerified()
+          && isValidId(thesisId)
+          && isValidId(refId)
+          && existing().ownerId == request.auth.uid
+          && isThesisOwner(thesisId);
+      }
+
+      // Notes Subcollection
+      match /notes/{noteId} {
+        allow get: if isSignedIn()
+          && isValidId(thesisId)
+          && isValidId(noteId)
+          && existing().ownerId == request.auth.uid
+          && isThesisOwner(thesisId);
+
+        allow list: if isSignedIn()
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(thesisId)
+          && isValidId(noteId)
+          && isValidNote(incoming(), thesisId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isThesisOwner(thesisId);
+
+        allow update: if isVerified()
+          && isValidId(thesisId)
+          && isValidId(noteId)
+          && isValidNote(incoming(), thesisId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().thesisId == existing().thesisId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isThesisOwner(thesisId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['resolved', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'chapterId', 'chapterLabel', 'source', 'content', 'resolved', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerified()
+          && isValidId(thesisId)
+          && isValidId(noteId)
+          && existing().ownerId == request.auth.uid
+          && isThesisOwner(thesisId);
+      }
+    }
+  }
+}

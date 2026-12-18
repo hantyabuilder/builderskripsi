@@ -1,0 +1,6 @@
+{
+  "name": "NaskahSkripsi",
+  "description": "Workspace penulisan skripsi terstruktur untuk mahasiswa Indonesia: kerangka BAB I–V, manajer sitasi APA/IEEE/Chicago, asisten akademik, pratinjau A4, dan ekspor naskah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
